@@ -159,7 +159,7 @@ function upNext(teams, won, over) {
   }
   return '';
 }
-function Field({ config, entries, brackets }) {
+function Field({ config, entries, brackets, all }) {
   const { teams, won, sbTotal } = config;
   const S = useMemo(() => E.standings(teams, won, entries.filter((e) => brackets[e.id]).map((e) => brackets[e.id]), sbTotal ?? null), [config, entries, brackets]);
   const alive = useMemo(() => E.aliveTeams(teams, won), [config]);
@@ -184,7 +184,7 @@ function Field({ config, entries, brackets }) {
           ${p.out && html`<span class="score">${p.pts}</span>`}
         </span></span></button>`;
     })}</div>
-    <p class="legend">${!ps.length ? 'Nobody entered a bracket.' : S.over ? 'Tap a player for picks.' : started ? 'O can still win. X is eliminated. Tap a player for picks.' : 'Arrows reach each player\u2019s max. Tap a player for picks.'}</p>
+    <p class="legend">${!ps.length ? 'Nobody entered a bracket.' : html`${S.over ? '' : started ? 'O can still win. X is eliminated. ' : 'Arrows reach each player\u2019s max. '}Tap a player${all ? html` or <button type="button" onClick=${all}>see all picks</button>` : ' for picks.'}`}</p>
   </main>
   ${sel && html`<dialog ref=${dlg} aria-label=${sel.name} onClose=${() => setOpen(null)} onClick=${(e) => { if (e.target === dlg.current) dlg.current.close(); }}>
     <div class=${'card-top' + (sel.out && !S.over ? ' out' : '')}><div style="min-width:0"><h2>${sel.name}</h2><p>${started ? sel.place : 'No games played yet'}</p></div><div style="text-align:right;flex:none"><b>${sel.pts}</b><p style="font-size:16px">${S.over ? 'points' : 'max ' + sel.max}</p></div></div>
@@ -197,6 +197,25 @@ function Field({ config, entries, brackets }) {
       <div class="tb"><span>Tiebreaker, total points</span><strong>${sel.tb}</strong></div>
       <button type="button" class="close" onClick=${() => dlg.current.close()}>Back to the field</button></div>
   </dialog>`}`;
+}
+
+/* Everyone's picks in one table. The admin page can turn this off. */
+function AllPicks({ config, entries, brackets }) {
+  const { teams, won } = config;
+  const ps = entries.filter((e) => brackets[e.id]).map((e) => brackets[e.id]);
+  const alive = useMemo(() => E.aliveTeams(teams, won), [config]);
+  const rows = ps.map((p) => E.ROUNDS.map((_, r) => E.inOrder(teams, p.rounds, r)));
+  const state = (t, r) => won[r].includes(t) ? 'hit' : won[r].length === E.NEED[r] || !alive.has(t) ? 'miss' : 'todo';
+  return html`<${End} title="All picks" sub="Everyone, round by round" />
+  <main style="display:flex;flex-direction:column">
+    <div class="allp"><table style=${`min-width:${ps.length * 42}px`}>
+      <thead><tr>${ps.map((p) => html`<th scope="col" key=${p.name}><span style=${laneFont(p.name, Math.max(6, ps.length))}>${p.name}</span><b>${E.total(p.rounds, won)}</b></th>`)}</tr></thead>
+      ${E.ROUNDS.map((label, r) => html`<tbody key=${label}><tr><th scope="rowgroup" colspan=${ps.length}>${label}</th></tr>
+        ${Array.from({ length: E.NEED[r] }, (_, i) => html`<tr key=${i}>${rows.map((x) => { const t = x[r][i], k = state(t, r); return html`<td class=${k}><span aria-hidden="true">${E.ABBR[t] || t}</span><span class="sr">${t}, ${{ hit: 'correct', miss: 'wrong', todo: 'still to play' }[k]}</span></td>`; })}</tr>`)}</tbody>`)}
+      <tbody><tr><th scope="rowgroup" colspan=${ps.length}>Tiebreaker</th></tr><tr>${ps.map((p) => html`<td>${p.tb}</td>`)}</tr></tbody>
+    </table></div>
+    <div class="foot" style="border-top:5px solid #fff"><div class="bar"><button type="button" class="back" style="flex:1" onClick=${() => history.back()}>Back to the field</button></div></div>
+  </main>`;
 }
 
 /* ---------- Which screen ---------- */
@@ -222,7 +241,9 @@ function App() {
   const box = (title, sub, body) => html`<${End} title=${title} sub=${sub} /><main class="note">${body}</main>`;
   if (error && phase === 'loading') return box('Playoff bracket', 'Can\u2019t load right now', 'Check your connection, then reload the page.');
   if (phase === 'loading') return html`<${End} title="Playoff bracket" sub=${'\u00a0'} /><main />`;
-  if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
+  const table = config && config.allPicks !== false;
+  if (phase === 'closed' && brackets && table && view.at === 'all') return html`<${AllPicks} config=${config} entries=${entries} brackets=${brackets} />`;
+  if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${table && (() => show({ at: 'all', step: 0 }))} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
   if (phase === 'open' && view.at === 'mine' && real) return html`<${Mine} teams=${config.teams} mine=${real} />`;
   if (phase === 'open' && view.at === 'pick' && (!real || another)) {
     const d = draft && draft.teams === JSON.stringify(config.teams) ? draft : fresh(config.teams);

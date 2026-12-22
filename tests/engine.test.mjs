@@ -68,3 +68,8 @@ test('changing a pick keeps later picks only where the matchup survives', () => 
 });
 test('names', () => { assert.equal(E.nameId(' RYAN  '), 'ryan'); assert.equal(E.nameId('a/b'), 'ab'); assert.equal(E.nameId('..'), ''); });
 test('fast enough for a phone', () => { const t = performance.now(); E.standings(teams, E.empty(), Array.from({ length: 8 }, (_, i) => ({ name: 'P' + i, tb: 1, rounds: randomBracket() }))); const ms = performance.now() - t; console.log('full enumeration ms', Math.round(ms)); assert.ok(ms < 1500); });
+test('table rows line up between players', () => {
+  assert.deepEqual(E.inOrder(teams, P[0].rounds, 0), w('Bills Jaguars Chargers Eagles Packers Seahawks'));
+  assert.deepEqual(E.inOrder(teams, R('', 'Rams Bills Eagles Broncos', '', ''), 1), w('Broncos Bills Rams Eagles'));
+  assert.equal(new Set(Object.values(E.ABBR)).size, 32);
+});

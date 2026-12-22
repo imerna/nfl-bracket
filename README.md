@@ -26,6 +26,8 @@ Open `check.html`, enter the admin code, and make sure every line passes.
 2. Send friends the main link. Entries close by themselves at kickoff, and everyone's picks appear.
 3. Tap winners as games finish. After the Super Bowl, enter the total points for the tiebreaker.
 
+The standings link to a table of everyone's picks. Admin has a switch to hide it.
+
 Next year, change `SEASON` and `DEFAULT_KICKOFF` in `js/config.js`.
 
 ## Scoring

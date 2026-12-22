@@ -11,10 +11,14 @@ const P = {
   Jimmy: [47, 'Bills Patriots Chargers Eagles Lions Buccaneers', 'Broncos Bills Rams Lions', 'Bills Rams', 'Bills'],
   Ian: [55, 'Texans Patriots Ravens Bears Lions Seahawks', 'Broncos Ravens Rams Lions', 'Broncos Rams', 'Broncos'],
 };
+const LATE = {
+  Jay: [48, 'Bills Jaguars Ravens Eagles Lions Buccaneers', 'Ravens Bills Rams Eagles', 'Bills Eagles', 'Eagles'],
+  Eain: [49, 'Texans Jaguars Chargers Bears Lions Seahawks', 'Broncos Chargers Rams Seahawks', 'Chargers Seahawks', 'Seahawks'],
+};
 export function seed(kind = 'open') {
   const d = { config: { teams, open: true, opened: true, closesAt: DEFAULT_KICKOFF, won: empty(), sbTotal: null }, entries: [], brackets: {}, admin: false };
   if (kind === 'early') return { config: null, entries: [], brackets: {}, admin: false };
-  Object.entries(P).forEach(([name, [tb, ...r]], i) => { const id = name.toLowerCase(); d.entries.push({ id, name, at: i, tag: 'demo' }); d.brackets[id] = { name, tb, rounds: r.map(w) }; });
+  Object.entries(kind === 'mid' ? { ...P, ...LATE } : P).forEach(([name, [tb, ...r]], i) => { const id = name.toLowerCase(); d.entries.push({ id, name, at: i, tag: 'demo' }); d.brackets[id] = { name, tb, rounds: r.map(w) }; });
   if (kind === 'mid') { d.config.open = false; d.config.won = [w('Bills Patriots Chargers Eagles Lions Seahawks'), w('Broncos Bills Lions Seahawks'), [], []]; }
   return d;
 }

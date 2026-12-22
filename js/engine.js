@@ -6,6 +6,13 @@ export const ROUNDS = ['Wild Card', 'Divisional', 'Conference', 'Super Bowl'];
 export const CONFS = ['AFC', 'NFC'];
 export const empty = () => [[], [], [], []];
 
+export const ABBR = {
+  Bengals: 'CIN', Bills: 'BUF', Broncos: 'DEN', Browns: 'CLE', Chargers: 'LAC', Chiefs: 'KC', Colts: 'IND', Dolphins: 'MIA', Jaguars: 'JAX', Jets: 'NYJ', Patriots: 'NE', Raiders: 'LV', Ravens: 'BAL', Steelers: 'PIT', Texans: 'HOU', Titans: 'TEN',
+  '49ers': 'SF', Bears: 'CHI', Buccaneers: 'TB', Cardinals: 'ARI', Commanders: 'WAS', Cowboys: 'DAL', Eagles: 'PHI', Falcons: 'ATL', Giants: 'NYG', Lions: 'DET', Packers: 'GB', Panthers: 'CAR', Rams: 'LAR', Saints: 'NO', Seahawks: 'SEA', Vikings: 'MIN',
+};
+/** One round of picks in a fixed order, so rows line up between players. Wild card goes game by game, later rounds by conference and seed. */
+export const inOrder = (teams, rounds, r) => r === 0 ? games(teams, rounds, 0).map((g) => winnerOf(g, rounds[0])) : CONFS.flatMap((c) => winnersIn(teams, rounds[r], c));
+
 const seedOf = (teams, c, name) => teams[c].indexOf(name) + 1;
 const winnersIn = (teams, list, c) => list.filter((n) => teams[c].includes(n)).sort((a, b) => seedOf(teams, c, a) - seedOf(teams, c, b));
 

@@ -42,6 +42,17 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--deep);padding:1px 2px 2px;font-weight:700;line-height:1.15}
 .score{background:var(--deep);padding:0 5px 3px;margin-top:-4px;font-size:20px;font-weight:700;line-height:1}
 .legend{position:absolute;left:0;right:0;bottom:0;padding:8px 12px 10px;text-align:center;font-size:15px;line-height:1.2;pointer-events:none}
+.legend button{pointer-events:auto;position:relative;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:14px 8px;margin:-14px -8px}
+.allp{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;color:var(--ink)}
+.allp table{width:100%;height:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:center}
+.allp thead th{position:sticky;top:0;z-index:1;background:var(--deep);color:#fff;padding:6px 1px 5px;line-height:1.1;overflow:hidden}
+.allp thead span{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allp thead b{display:block;font-family:Bevan,Rockwell,serif;font-weight:400;font-size:19px}
+.allp tbody th{height:27px;text-align:left;padding:5px 8px 2px;font-family:Bevan,Rockwell,serif;font-weight:400;font-size:15px;line-height:1}
+.allp td{height:27px;padding:0;font-size:17px;font-weight:600;border-top:1px solid #DCE2DD;border-right:1px solid #DCE2DD}
+.allp td.hit{background:var(--turf);color:#fff;font-weight:700}
+.allp td.miss{color:#66726A;font-weight:400;text-decoration:line-through}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .go,.back,.wait{min-height:56px;font-size:20px}
 .go,.wait{flex:1;min-width:0;font-family:Bevan,Rockwell,serif}
 .go{border:0;background:var(--flag);color:var(--ink)}
