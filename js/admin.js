@@ -35,7 +35,10 @@ function Panel() {
   const save = async (p) => { setMsg('Saving\u2026'); try { await store.saveConfig(p); setMsg('Saved.'); return true; } catch (e) { setMsg('Not saved: ' + (e.code || e.message)); return false; } };
   const open = phase === 'open', picked = time ? new Date(time) : null, late = !picked || isNaN(picked) || picked <= now;
   const over = config && config.teams && E.isComplete(config.won);
-  return html`<p class="status" role="status">${msg}</p>
+  const demo = store.kind === 'demo' && html`<section class="card demo"><h2>Demo</h2><p>${!config || !config.teams ? 'Step 1: set the teams below.' : !config.opened ? 'Step 2: open entries below.' : open ? 'Step 3: add brackets, then close entries below.' : over ? 'That\u2019s a full playoff. Start over any time.' : 'Step 4: tap winners below, and check the bracket as you go.'}</p>
+    ${open && entries.length < 7 && html`<button onClick=${() => { store.fill(); setMsg('Sample brackets added.'); }}>Add sample brackets</button>`}
+    <div class="two"><a class="btn" href="index.html?demo">See the bracket</a><button onClick=${() => { store.reset(); setMsg('Demo cleared.'); }}>Start over</button></div></section>`;
+  return html`<p class="status" role="status">${msg}</p>${demo}
   <${Teams} key=${config && config.teams ? 'set' : 'new'} config=${config} locked=${entries.length > 0} save=${save} />
   ${config && config.teams && html`
   <section class="card"><h2>Entries are ${open ? 'open' : 'closed'}</h2>

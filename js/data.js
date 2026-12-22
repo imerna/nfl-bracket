@@ -20,6 +20,11 @@ export function useData() {
     const t = setInterval(() => setNow(Date.now()), 15000), z = setTimeout(() => setSlow(true), 6000);
     return () => { a(); b(); clearInterval(t); clearTimeout(z); };
   }, []);
+  useEffect(() => { // phones pause timers in the background, so check the clock again on return
+    const f = () => setNow(Date.now());
+    addEventListener('pageshow', f); document.addEventListener('visibilitychange', f);
+    return () => { removeEventListener('pageshow', f); document.removeEventListener('visibilitychange', f); };
+  }, []);
   const closes = config ? config.closesAt.getTime() : 0;
   const isOpen = Boolean(config && config.open && now < closes);
   const phase = config === undefined || entries === undefined ? 'loading' : !config || !config.opened ? 'early' : isOpen ? 'open' : 'closed';

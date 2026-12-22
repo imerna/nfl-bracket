@@ -3,7 +3,7 @@
 A playoff bracket for a small group of friends. Plain files, no build step. GitHub Pages hosts the site and Firebase (free Spark plan) stores the brackets.
 
 - `index.html` is the bracket. `admin.html` is for running it. `check.html` tests the database rules.
-- Try it with no database: add `?demo=open`, `?demo=early` or `?demo=mid` to the address. The demo admin code is `demo`.
+- Try it with no database: add `?demo=open`, `?demo=early` or `?demo=mid` to the address. The demo admin code is `demo`. The demo admin page walks through a whole mock playoff.
 
 ## Set up
 

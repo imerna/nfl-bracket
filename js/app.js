@@ -253,5 +253,5 @@ function App() {
   return html`<${Home} data=${data} mine=${real} draft=${draft && draft.teams === JSON.stringify(config && config.teams) && draft.rounds[0].length > 0} go=${(at) => show({ at, step: 0 })} again=${() => { setAnother(true); show({ at: 'pick', step: 0 }); }} />`;
 }
 const root = document.getElementById('app');
-render(html`<div class="app">${store && store.kind === 'demo' && html`<div class="demo">Demo</div>`}${store ? html`<${App} />`
+render(html`<div class="app">${store && store.kind === 'demo' && html`<a class="demo" href="admin.html?demo">Demo admin</a>`}${store ? html`<${App} />`
   : html`<${End} title="Playoff bracket" sub="Not connected yet" /><main class="note"><p>Paste your Firebase values into js/config.js to turn this on.</p><p style="margin-top:14px"><a style="color:#fff" href="?demo=open">Try the demo</a></p></main>`}</div>`, root);

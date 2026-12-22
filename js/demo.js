@@ -1,5 +1,5 @@
 // A stand-in for the database that lives in this browser only. Open any page with ?demo to use it.
-import { empty } from './engine.js';
+import { empty, games, pick } from './engine.js';
 import { DEFAULT_KICKOFF, SEASON } from './config.js';
 const KEY = 'bracket-demo';
 const teams = { AFC: ['Broncos', 'Bills', 'Jaguars', 'Ravens', 'Chargers', 'Patriots', 'Texans'], NFC: ['Rams', 'Eagles', 'Lions', 'Buccaneers', 'Seahawks', 'Packers', 'Bears'] };
@@ -25,10 +25,14 @@ export function seed(kind = 'open') {
 export function createStore() {
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { return seed(); } };
   const subs = new Set();
-  const save = (d) => { localStorage.setItem(KEY, JSON.stringify(d)); subs.forEach((f) => f()); };
+  const save = (d) => { localStorage.setItem(KEY, JSON.stringify({ ...d, touched: true })); subs.forEach((f) => f()); };
   addEventListener('storage', (e) => { if (e.key === KEY) subs.forEach((f) => f()); });
+  // A page brought back from the background or the back button may have missed changes.
+  for (const ev of ['pageshow', 'focus']) addEventListener(ev, () => subs.forEach((f) => f()));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) subs.forEach((f) => f()); });
   const kind = new URLSearchParams(location.search).get('demo');
-  if (['open', 'early', 'mid'].includes(kind)) { localStorage.setItem(KEY, JSON.stringify(seed(kind))); history.replaceState(history.state, '', location.pathname + '?demo' + location.hash); }
+  // ?demo=open never wipes a demo you've changed. "Start over" on the admin page does.
+  if (['open', 'early', 'mid'].includes(kind)) { if (kind !== 'open' || !load().touched) localStorage.setItem(KEY, JSON.stringify(seed(kind))); history.replaceState(history.state, '', location.pathname + '?demo' + location.hash); }
   const isOpen = (d) => d.config && d.config.open && Date.now() < new Date(d.config.closesAt).getTime();
   const watch = (pick) => (cb, err) => { const f = () => { try { cb(pick(load())); } catch (e) { if (err) err(e); } }; subs.add(f); setTimeout(f); return () => subs.delete(f); };
   const denied = () => Object.assign(new Error('denied'), { code: 'permission-denied' });
@@ -41,6 +45,18 @@ export function createStore() {
     async isAdmin() { return load().admin; },
     async signIn(code) { if (code !== 'demo') throw denied(); save({ ...load(), admin: true }); },
     async saveConfig(p) { const d = load(); d.config = { ...(d.config || {}), ...p }; save(JSON.parse(JSON.stringify(d))); },
+    // Demo-only helpers for rehearsing a playoff
+    reset() { save({ ...seed('early'), admin: true }); },
+    fill() {
+      const d = load(), T = d.config.teams;
+      ['Ryan', 'Jackson', 'Alfonso', 'Jimmy', 'Ian', 'Jay', 'Eain'].filter((n) => !d.brackets[n.toLowerCase()]).slice(0, Math.max(0, 7 - d.entries.length)).forEach((name, i) => {
+        let r = empty();
+        for (let k = 0; k < 4; k++) for (const g of games(T, r, k)) r = pick(T, r, k, g, g.teams[Math.random() < 0.6 ? 0 : 1].name);
+        const id = name.toLowerCase();
+        d.entries.push({ id, name, tag: 'demo', at: Date.now() + i }); d.brackets[id] = { name, tb: 34 + Math.floor(Math.random() * 28), rounds: r };
+      });
+      save(d);
+    },
     async remove(id) { const d = load(); d.entries = d.entries.filter((e) => e.id !== id); delete d.brackets[id]; save(d); },
   };
 }
