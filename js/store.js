@@ -3,9 +3,17 @@ import { firebaseConfig, SEASON } from './config.js';
 import * as F from '../vendor/firebase.js';
 
 export const configured = Boolean(firebaseConfig.projectId);
+const connect = () => { const app = F.getApps()[0] || F.initializeApp(firebaseConfig); return { app, db: F.getFirestore(app) }; };
+
+/** Which season the plain link shows. Lives in seasons/site, so admin can change it. */
+export const watchSite = (cb, err) => F.onSnapshot(F.doc(connect().db, 'seasons', 'site'), { includeMetadataChanges: true }, (s) => {
+  if (s.metadata.fromCache && !s.exists()) return;
+  cb({ current: SEASON, all: [SEASON], ...(s.data() || {}) });
+}, err);
+export const saveSite = (site) => F.setDoc(F.doc(connect().db, 'seasons', 'site'), site);
+
 export function createStore(season = SEASON) {
-  const app = F.getApps()[0] || F.initializeApp(firebaseConfig);
-  const db = F.getFirestore(app), auth = F.getAuth(app);
+  const { app, db } = connect(), auth = F.getAuth(app);
   const sRef = F.doc(db, 'seasons', season);
   const eRef = F.collection(sRef, 'entries'), bRef = F.collection(sRef, 'brackets');
   const user = async () => { await auth.authStateReady(); return auth.currentUser || (await F.signInAnonymously(auth)).user; };
@@ -42,6 +50,8 @@ export function createStore(season = SEASON) {
       await F.setDoc(sRef, p, { mergeFields: Object.keys(p) });
     },
     async remove(id) { const b = F.writeBatch(db); b.delete(F.doc(eRef, id)); b.delete(F.doc(bRef, id)); await b.commit(); },
+    /** Erase this season: every bracket, the teams and the results. */
+    async clear(ids) { const b = F.writeBatch(db); for (const id of ids) { b.delete(F.doc(eRef, id)); b.delete(F.doc(bRef, id)); } b.delete(sRef); await b.commit(); },
     raw: { F, db, sRef, eRef, bRef },
   };
 }

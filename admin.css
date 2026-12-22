@@ -15,3 +15,4 @@ ol{margin:0;padding-left:22px}ol b{margin-left:-22px}
 .foot{display:flex;gap:20px}a{color:#1F5F2D}
 .pass{color:#1F5F2D}.failed{color:#A62B12;font-weight:700}
 .demo{background:#FFE58A}.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid #6B7A70;border-radius:8px;background:#fff;color:inherit;font-weight:600;text-decoration:none}
+.del:disabled{color:#5B675F}.row .btn{min-height:44px;padding:0 12px}

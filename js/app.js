@@ -1,11 +1,10 @@
 import { html, render, useState, useEffect, useMemo, useRef } from '../vendor/ui.js';
 import * as E from './engine.js';
-import { store, q, useData } from './data.js';
+import { store, mode, useData, useSeason } from './data.js';
 import { DEFAULT_KICKOFF, SEASON } from './config.js';
 
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const kind = store ? store.kind : 'none';
-const MINE = `bracket-mine-${kind}-${SEASON}`, DRAFT = `bracket-draft-${kind}-${SEASON}`;
+const MINE = () => `bracket-mine-${store.kind}-${store.season}`, DRAFT = () => `bracket-draft-${store.kind}-${store.season}`;
 const DOWNS = ['1st', '2nd', '3rd', '4th'];
 const pct = (v) => (v / 30 * 100).toFixed(3) + '%';
 const fit = (text, room, cap, min = 20) => `font-size:clamp(${min}px,${Math.min(cap, room / (text.length * 0.63 || 1)).toFixed(2)}vw,66px)`;
@@ -38,13 +37,14 @@ function Countdown({ to, now, bottom }) {
 function Home({ data, mine, draft, go, again }) {
   const { config, entries, phase, now } = data;
   const early = phase === 'early';
-  const to = config ? config.closesAt.getTime() : new Date(DEFAULT_KICKOFF).getTime();
+  const at = config ? config.closesAt.getTime() : store.season === SEASON || store.kind === 'demo' || mode === 'practice' ? new Date(DEFAULT_KICKOFF).getTime() : 0;
+  const to = at > now ? at : 0; // 0 until next season's kickoff is known
   const names = entries.map((e) => e.name);
   const foot = mine ? 192 : 148;
-  return html`<${End} title=${mine ? 'You\u2019re in, ' + mine.name : 'Playoff bracket'} sub=${early ? 'Wild Card weekend starts ' + day(new Date(to)) : 'Entries close ' + day(new Date(to))} />
+  return html`<${End} title=${mine ? 'You\u2019re in, ' + mine.name : 'Playoff bracket'} sub=${!to ? 'See you in January' : early ? 'Wild Card weekend starts ' + day(new Date(to)) : 'Entries close ' + day(new Date(to))} />
   <main>
     <div class="stripes" style=${`bottom:${foot}px`}>${[1, 2, 3, 4, 5].map((v) => html`<div class="yard" style=${`bottom:${v / 6 * 100}%`} />`)}</div>
-    <${Countdown} to=${to} now=${now} bottom=${foot + 28} />
+    ${to > 0 && html`<${Countdown} to=${to} now=${now} bottom=${foot + 28} />`}
     <div style="position:absolute;left:0;right:0;bottom:0;padding:0 12px 12px;display:flex;flex-direction:column;gap:9px;text-align:center">
       <div style="margin:0 -12px"><${Lineup} names=${names} me=${mine && mine.name} you=${!early && !mine} /></div>
       <p style="font-size:16px;line-height:1.2">${early ? 'Come back when the 14 playoff teams are set.' : mine ? 'Your picks are locked in. Everyone\u2019s show at kickoff.' : names.length ? `${names.length} ${names.length === 1 ? 'player' : 'players'} in. Picks stay hidden until kickoff.` : 'Be the first one on the field.'}</p>
@@ -224,10 +224,10 @@ function App() {
   const data = useData();
   const { config, entries, brackets, phase, error } = data;
   const [view, setView] = useState({ at: 'home', step: 0 });
-  const [draft, setDraftState] = useState(() => mem.get(DRAFT));
-  const [mine, setMine] = useState(() => mem.get(MINE));
+  const [draft, setDraftState] = useState(() => mem.get(DRAFT()));
+  const [mine, setMine] = useState(() => mem.get(MINE()));
   const [another, setAnother] = useState(false);
-  const setDraft = (d) => { mem.set(DRAFT, d); setDraftState(d); };
+  const setDraft = (d) => { mem.set(DRAFT(), d); setDraftState(d); };
   useEffect(() => { // the phone's own back button moves one step, instead of leaving with your picks
     history.replaceState({ at: 'home', step: 0 }, '');
     const pop = (e) => { setView(e.state && e.state.at ? e.state : { at: 'home', step: 0 }); if (!e.state || e.state.at === 'home') setAnother(false); };
@@ -236,7 +236,7 @@ function App() {
   const show = (v, replace) => { history[replace ? 'replaceState' : 'pushState'](v, ''); setView(v); };
   // If the admin deleted this device's bracket, let them enter again.
   const real = mine && entries && entries.some((e) => e.id === mine.id && e.tag === mine.tag) ? mine : null;
-  useEffect(() => { if (mine && entries && !real && navigator.onLine) { const t = setTimeout(() => { mem.set(MINE, null); setMine(null); }, 3000); return () => clearTimeout(t); } }, [mine, entries, real]);
+  useEffect(() => { if (mine && entries && !real && navigator.onLine) { const t = setTimeout(() => { mem.set(MINE(), null); setMine(null); }, 3000); return () => clearTimeout(t); } }, [mine, entries, real]);
 
   const box = (title, sub, body) => html`<${End} title=${title} sub=${sub} /><main class="note">${body}</main>`;
   if (error && phase === 'loading') return box('Playoff bracket', 'Can\u2019t load right now', 'Check your connection, then reload the page.');
@@ -248,10 +248,15 @@ function App() {
   if (phase === 'open' && view.at === 'pick' && (!real || another)) {
     const d = draft && draft.teams === JSON.stringify(config.teams) ? draft : fresh(config.teams);
     return html`<${Entry} data=${data} step=${view.step} setStep=${(step, rep) => show({ at: 'pick', step }, rep)} draft=${d} setDraft=${setDraft}
-      done=${(b) => { mem.set(MINE, b); setMine(b); setDraft(null); setAnother(false); show({ at: 'home', step: 0 }, true); }} />`;
+      done=${(b) => { mem.set(MINE(), b); setMine(b); setDraft(null); setAnother(false); show({ at: 'home', step: 0 }, true); }} />`;
   }
   return html`<${Home} data=${data} mine=${real} draft=${draft && draft.teams === JSON.stringify(config && config.teams) && draft.rounds[0].length > 0} go=${(at) => show({ at, step: 0 })} again=${() => { setAnother(true); show({ at: 'pick', step: 0 }); }} />`;
 }
+function Root() {
+  const { season, slow } = useSeason();
+  if (season) return html`<${App} key=${season} />`;
+  return html`<${End} title="Playoff bracket" sub=${slow ? 'Still connecting' : '\u00a0'} /><main class="note">${slow ? 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.' : ''}</main>`;
+}
 const root = document.getElementById('app');
-render(html`<div class="app">${store && store.kind === 'demo' && html`<a class="demo" href="admin.html?demo">Demo admin</a>`}${store ? html`<${App} />`
+render(html`<div class="app">${mode === 'demo' ? html`<a class="demo" href="admin.html?demo">Demo admin</a>` : mode === 'practice' && html`<div class="demo">Practice</div>`}${mode !== 'none' ? html`<${Root} />`
   : html`<${End} title="Playoff bracket" sub="Not connected yet" /><main class="note"><p>Paste your Firebase values into js/config.js to turn this on.</p><p style="margin-top:14px"><a style="color:#fff" href="?demo=open">Try the demo</a></p></main>`}</div>`, root);

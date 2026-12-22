@@ -9,6 +9,6 @@ export const firebaseConfig = {
   appId: '1:515598369695:web:fc2794bb439dcf36f2b3aa',
 };
 
-// 2. Next year, change these two lines. Old seasons stay in the database.
+// 2. The first season. After that, start new ones from the admin page. Nothing here needs to change.
 export const SEASON = '2026';
 export const DEFAULT_KICKOFF = '2027-01-16T13:30:00-08:00'; // first Wild Card game, you can change it in admin

@@ -44,6 +44,6 @@ form.onsubmit = async (ev) => {
   await cfg({ open: false });
   await step('closing early stops entries', 'refused', () => st.submit(entry('Dan')));
   await step('admin can delete a bracket', 'allowed', () => st.remove('ann'));
-  await F.deleteDoc(sRef).catch(() => {});
+  await step('admin can clear a season', 'allowed', () => st.clear([]));
   say(!bad, bad ? `${bad} ${bad === 1 ? 'check' : 'checks'} failed. Send Claude a screenshot.` : 'everything works. You\u2019re ready.');
 };

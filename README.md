@@ -28,7 +28,10 @@ Open `check.html`, enter the admin code, and make sure every line passes.
 
 The standings link to a table of everyone's picks. Admin has a switch to hide it.
 
-Next year, change `SEASON` and `DEFAULT_KICKOFF` in `js/config.js`.
+## Seasons and practice
+- **Practice round:** `admin.html?practice` and `index.html?practice`. Same database, separate season. Clear it and run it again as often as you like.
+- **Next year:** in admin, choose **Start the next season**. The main link switches for everyone, and the old season stays at `index.html?season=2026`.
+- **Clear a season:** at the bottom of each admin page. The real one asks you to type the year.
 
 ## Scoring
 1, 2, 4 and 8 points per correct winner by round. A pick counts if that team won in that round, whoever it played. Ties go to the closest guess of total Super Bowl points, over or under.
