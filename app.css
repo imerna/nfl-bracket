@@ -51,7 +51,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .allp tbody th{height:27px;text-align:left;padding:5px 8px 2px;font-family:Bevan,Rockwell,serif;font-weight:400;font-size:15px;line-height:1}
 .allp td{height:27px;padding:0;font-size:17px;font-weight:600;border-top:1px solid #DCE2DD;border-right:1px solid #DCE2DD}
 .allp td.hit{background:var(--turf);color:#fff;font-weight:700}
-.allp td.miss{background:#CDD3CF;color:#465149;text-decoration:line-through;text-decoration-thickness:1px}
+.allp td.miss{background:#CDD3CF;color:#505C54;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#0A140D}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .go,.back,.wait{min-height:56px;font-size:20px}
 .go,.wait{flex:1;min-width:0;font-family:Bevan,Rockwell,serif}
@@ -107,7 +107,7 @@ dialog::backdrop{background:rgba(8,30,14,.72)}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips span{padding:3px 7px;font-size:17px;line-height:1.2;font-weight:700;border:2px dashed var(--turf)}
 .chips .hit{background:var(--turf);color:#fff;border-style:solid}
-.chips .miss{border-color:#CDD3CF;border-style:solid;background:#CDD3CF;color:#465149;font-weight:600;text-decoration:line-through;text-decoration-thickness:1px}
+.chips .miss{border-color:#CDD3CF;border-style:solid;background:#CDD3CF;color:#505C54;font-weight:600;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#0A140D}
 .card .tb{display:flex;justify-content:space-between;padding:8px 0 9px;font-size:17px}
 .card .close{position:sticky;bottom:0;width:100%;min-height:46px;border:0;background:var(--ink);color:#fff;font-size:18px;font-weight:700}
 .note{padding:28px 20px;font-size:19px;line-height:1.45}
