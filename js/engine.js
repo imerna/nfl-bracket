@@ -137,5 +137,8 @@ export function standings(teams, won, players, sbTotal = null) {
   return { players: ps, over, waiting, winners: names };
 }
 
+/** The teams as one string, for telling whether a saved draft is for these teams. Built from the lists, not the whole object, so the order Firestore returns the AFC and NFC keys in can't break the match. */
+export const teamsKey = (t) => JSON.stringify(t ? [t.AFC, t.NFC] : null);
+
 export const cleanName = (s) => s.replace(/[^\p{L}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').replace(/^[ .'-]+/, '');
 export const nameId = (s) => cleanName(s).trim().toLowerCase();

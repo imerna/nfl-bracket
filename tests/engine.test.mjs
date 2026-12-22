@@ -73,3 +73,8 @@ test('table rows line up between players', () => {
   assert.deepEqual(E.inOrder(teams, R('', 'Rams Bills Eagles Broncos', '', ''), 1), w('Broncos Bills Rams Eagles'));
   assert.equal(new Set(Object.values(E.ABBR)).size, 32);
 });
+
+test('a saved draft still matches when the database returns the conferences in the other order', () => {
+  assert.equal(E.teamsKey({ NFC: teams.NFC, AFC: teams.AFC }), E.teamsKey(teams));
+  assert.notEqual(E.teamsKey({ ...teams, AFC: [...teams.AFC].reverse() }), E.teamsKey(teams));
+});

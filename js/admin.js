@@ -25,7 +25,7 @@ function Teams({ config, locked, save }) {
   return html`<section class="card"><h2>Teams and seeds</h2><p>Seed 1 in each conference gets the bye.</p>
     <div class="two">${E.CONFS.map((c) => html`<div><b>${c}</b>${t[c].map((v, i) => html`<label class="seed">${i + 1}<select aria-label=${`${c} seed ${i + 1}`} value=${v} onChange=${(e) => setT({ ...t, [c]: t[c].map((x, k) => k === i ? e.target.value : x) })}>
       <option value="">Pick a team</option>${NFL[c].map((n) => html`<option value=${n} selected=${n === v} disabled=${n !== v && t[c].includes(n)}>${n}</option>`)}</select></label>`)}</div>`)}</div>
-    <button class="main" disabled=${!full} onClick=${async () => { if (await save({ teams: t, won: E.empty(), sbTotal: null, open: false, opened: Boolean(config && config.opened), closesAt: config ? config.closesAt : new Date(DEFAULT_KICKOFF) })) setEdit(false); }}>${full ? 'Save teams' : 'Pick all 14 teams'}</button></section>`;
+    <button class="main" disabled=${!full} onClick=${async () => { if (await save({ teams: t, won: E.empty(), sbTotal: null, open: Boolean(config && config.open), opened: Boolean(config && config.opened), closesAt: config ? config.closesAt : new Date(DEFAULT_KICKOFF) })) setEdit(false); }}>${full ? 'Save teams' : 'Pick all 14 teams'}</button></section>`;
 }
 
 function Seasons({ site, setMsg }) {

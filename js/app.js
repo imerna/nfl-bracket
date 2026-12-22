@@ -7,7 +7,8 @@ const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch
 const MINE = () => `bracket-mine-${store.kind}-${store.season}`, DRAFT = () => `bracket-draft-${store.kind}-${store.season}`;
 const DOWNS = ['1st', '2nd', '3rd', '4th'];
 const pct = (v) => (v / 30 * 100).toFixed(3) + '%';
-const fit = (text, room, cap, min = 20) => `font-size:clamp(${min}px,${Math.min(cap, room / (text.length * 0.63 || 1)).toFixed(2)}vw,66px)`;
+// The page is at most 620px wide, so on a wider screen size by 620px instead of the window, or long titles get cut off.
+const fit = (text, room, cap, min = 20) => { const v = Math.min(cap, room / (text.length * 0.63 || 1)); return `font-size:clamp(${min}px,min(${v.toFixed(2)}vw,${(v * 6.2).toFixed(1)}px),66px)`; };
 const laneFont = (name, lanes) => `font-size:clamp(11px,calc((100vw - 46px - ${lanes * 5}px) / ${(lanes * name.length * 0.51).toFixed(2)}),16px)`;
 const day = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 const list = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
@@ -50,7 +51,7 @@ function Home({ data, mine, draft, go, again }) {
       <p style="font-size:16px;line-height:1.2">${early ? 'Come back when the 14 playoff teams are set.' : mine ? 'Your picks are locked in. Everyone\u2019s show at kickoff.' : names.length ? `${names.length} ${names.length === 1 ? 'player' : 'players'} in. Picks stay hidden until kickoff.` : 'Be the first one on the field.'}</p>
       <div class="bar">${early ? html`<div class="wait" style="display:flex;align-items:center;justify-content:center">Picks aren\u2019t open yet</div>`
         : html`<button class="go" style="font-size:23px" onClick=${() => go(mine ? 'mine' : 'pick')}>${mine ? 'See your picks' : draft ? 'Finish your picks' : 'Make your picks'}</button>`}</div>
-      ${mine && html`<button class="link" onClick=${again}>Enter another bracket</button>`}
+      ${mine && html`<button class="link" onClick=${again}>${draft ? 'Finish your other bracket' : 'Enter another bracket'}</button>`}
     </div>
   </main>`;
 }
@@ -219,7 +220,7 @@ function AllPicks({ config, entries, brackets }) {
 }
 
 /* ---------- Which screen ---------- */
-const fresh = (teams) => ({ name: '', tb: '', rounds: E.empty(), teams: JSON.stringify(teams) });
+const fresh = (teams) => ({ name: '', tb: '', rounds: E.empty(), teams: E.teamsKey(teams) });
 function App() {
   const data = useData();
   const { config, entries, brackets, phase, error } = data;
@@ -246,11 +247,11 @@ function App() {
   if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${table && (() => show({ at: 'all', step: 0 }))} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
   if (phase === 'open' && view.at === 'mine' && real) return html`<${Mine} teams=${config.teams} mine=${real} />`;
   if (phase === 'open' && view.at === 'pick' && (!real || another)) {
-    const d = draft && draft.teams === JSON.stringify(config.teams) ? draft : fresh(config.teams);
+    const d = draft && draft.teams === E.teamsKey(config.teams) ? draft : fresh(config.teams);
     return html`<${Entry} data=${data} step=${view.step} setStep=${(step, rep) => show({ at: 'pick', step }, rep)} draft=${d} setDraft=${setDraft}
       done=${(b) => { mem.set(MINE(), b); setMine(b); setDraft(null); setAnother(false); show({ at: 'home', step: 0 }, true); }} />`;
   }
-  return html`<${Home} data=${data} mine=${real} draft=${draft && draft.teams === JSON.stringify(config && config.teams) && draft.rounds[0].length > 0} go=${(at) => show({ at, step: 0 })} again=${() => { setAnother(true); show({ at: 'pick', step: 0 }); }} />`;
+  return html`<${Home} data=${data} mine=${real} draft=${draft && config && draft.teams === E.teamsKey(config.teams) && ((draft.name || '').trim() !== '' || draft.rounds[0].length > 0)} go=${(at) => show({ at, step: 0 })} again=${() => { setAnother(true); show({ at: 'pick', step: 0 }); }} />`;
 }
 function Root() {
   const { season, slow } = useSeason();
