@@ -17,6 +17,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .end{flex:none;min-height:108px;background:var(--red);border-bottom:7px solid #fff;padding:14px 14px 12px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
 .end.split{justify-content:space-between;text-align:left}
 .end>div{min-width:0}
+.end{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .end h1{font-family:Bevan,Rockwell,serif;font-weight:400;line-height:1.08;white-space:nowrap}
 .end p{margin-top:5px;font-size:17px;font-weight:500;line-height:1.25}
 .down{flex:none;text-align:right}
@@ -28,7 +29,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .num{position:absolute;left:27px;font-family:Bevan,Rockwell,serif;font-size:32px;line-height:1;letter-spacing:7px;text-indent:7px;transform:translate(-50%,50%) rotate(90deg)}
 .lanes{position:absolute;left:42px;right:4px;top:0;bottom:0;display:flex}
 .lane{position:relative;flex:1 1 0;min-width:0;height:100%;border:0;background:transparent;-webkit-tap-highlight-color:transparent}
-.lane>span{position:absolute;left:0;right:0;top:0;bottom:96px;display:block}
+.lane>span{position:absolute;left:0;right:0;top:0;bottom:120px;display:block}
 .route{position:absolute;left:calc(50% - 2px);width:4px;background:#fff}
 .out .route{background:repeating-linear-gradient(to top,#fff 0 8px,transparent 8px 16px);opacity:.8}
 .tip{position:absolute;left:calc(50% - 13px)}
@@ -41,8 +42,8 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .ball.slot{border:3px dashed var(--line)}.ball.you{border:3px dashed var(--flag);color:var(--flag)}
 .name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--deep);padding:1px 2px 2px;font-weight:700;line-height:1.15}
 .score{background:var(--deep);padding:0 5px 3px;margin-top:-4px;font-size:20px;font-weight:700;line-height:1}
-.legend{position:absolute;left:0;right:0;bottom:0;padding:8px 12px 10px;text-align:center;font-size:15px;line-height:1.2;pointer-events:none}
-.legend button{pointer-events:auto;position:relative;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:14px 8px;margin:-14px -8px}
+.legend{position:absolute;left:0;right:0;bottom:0;padding:0 12px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;line-height:1.25;pointer-events:none}
+.legend button{flex:none;pointer-events:auto;min-height:46px;padding:0 16px;border:0;background:var(--flag);color:var(--ink);font-family:Bevan,Rockwell,serif;font-size:17px}
 .allp{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;color:var(--ink)}
 .allp table{width:100%;height:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:center}
 .allp thead th{position:sticky;top:0;z-index:1;background:var(--deep);color:#fff;padding:6px 1px 5px;line-height:1.1;overflow:hidden}

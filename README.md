@@ -26,7 +26,7 @@ Open `check.html`, enter the admin code, and make sure every line passes.
 2. Send friends the main link. Entries close by themselves at kickoff, and everyone's picks appear.
 3. Tap winners as games finish. After the Super Bowl, enter the total points for the tiebreaker.
 
-The standings link to a table of everyone's picks. Admin has a switch to hide it.
+To reach admin from the bracket on a phone, tap the red title five times quickly.
 
 ## Seasons and practice
 - **Practice round:** `admin.html?practice` and `index.html?practice`. Same database, separate season. Clear it and run it again as often as you like.

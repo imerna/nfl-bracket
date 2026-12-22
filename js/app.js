@@ -1,6 +1,6 @@
 import { html, render, useState, useEffect, useMemo, useRef } from '../vendor/ui.js';
 import * as E from './engine.js';
-import { store, mode, useData, useSeason } from './data.js';
+import { store, mode, q, useData, useSeason } from './data.js';
 import { DEFAULT_KICKOFF, SEASON } from './config.js';
 
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -13,7 +13,10 @@ const laneFont = (name, lanes) => `font-size:clamp(11px,calc((100vw - 46px - ${l
 const day = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 const list = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 
-const End = ({ title, sub, right }) => html`<header class=${'end' + (right ? ' split' : '')}>
+// The way in for whoever runs the pool: tap the red title five times quickly.
+let taps = [];
+const knock = (e) => { taps = [...taps.filter((t) => e.timeStamp - t < 2500), e.timeStamp]; if (taps.length >= 5) { taps = []; location.href = 'admin.html' + q; } };
+const End = ({ title, sub, right }) => html`<header class=${'end' + (right ? ' split' : '')} onClick=${knock}>
   <div><h1 style=${fit(title, right ? 56 : 90, right ? 8.2 : 13)}>${title}</h1><p>${sub}</p></div>
   ${right && html`<div class="down" aria-live="polite"><b>${right[0]}</b><span>${right[1]}</span></div>`}
 </header>`;
@@ -172,7 +175,7 @@ function Field({ config, entries, brackets, all }) {
   const sub = S.over ? (S.waiting ? 'Waiting on the Super Bowl point total' : `The ${won[3][0]} beat the ${sb.teams.find((t) => t.name !== won[3][0]).name} in the Super Bowl`) : upNext(teams, won, S.over);
   return html`<${End} title=${title} sub=${sub} />
   <main>
-    <div class="stripes" style="bottom:96px">${Array.from({ length: 30 }, (_, v) => html`<div key=${v} class=${v % 5 ? 'tick' : 'yard'} style=${`bottom:${pct(v)}`} />`)}${[10, 20].map((n) => html`<div aria-hidden="true" class="num" style=${`bottom:${pct(n)}`}>${n}</div>`)}</div>
+    <div class="stripes" style="bottom:120px">${Array.from({ length: 30 }, (_, v) => html`<div key=${v} class=${v % 5 ? 'tick' : 'yard'} style=${`bottom:${pct(v)}`} />`)}${[10, 20].map((n) => html`<div aria-hidden="true" class="num" style=${`bottom:${pct(n)}`}>${n}</div>`)}</div>
     <div class="lanes">${ps.map((p) => {
       const gap = p.max - p.pts, far = gap >= 6, win = S.over && !p.out;
       return html`<button type="button" key=${p.name} class=${'lane' + (p.out ? ' out' : '')} onClick=${() => setOpen(p.name)} aria-label=${`${p.name}, ${p.pts} points, max ${p.max}${p.out && !S.over ? ', eliminated' : ''}. Show picks`}><span>
@@ -185,7 +188,7 @@ function Field({ config, entries, brackets, all }) {
           ${p.out && html`<span class="score">${p.pts}</span>`}
         </span></span></button>`;
     })}</div>
-    <p class="legend">${!ps.length ? 'Nobody entered a bracket.' : html`${S.over ? '' : started ? 'O can still win. X is eliminated. ' : 'Arrows reach each player\u2019s max. '}Tap a player${all ? html` or <button type="button" onClick=${all}>see all picks</button>` : ' for picks.'}`}</p>
+    <div class="legend">${!ps.length ? html`<p>Nobody entered a bracket.</p>` : html`<p>${S.over ? 'Final standings.' : started ? 'O can still win. X is eliminated.' : 'Arrows reach each player\u2019s max.'}<br />Tap a player for picks.</p><button type="button" onClick=${all}>See all picks</button>`}</div>
   </main>
   ${sel && html`<dialog ref=${dlg} aria-label=${sel.name} onClose=${() => setOpen(null)} onClick=${(e) => { if (e.target === dlg.current) dlg.current.close(); }}>
     <div class=${'card-top' + (sel.out && !S.over ? ' out' : '')}><div style="min-width:0"><h2>${sel.name}</h2><p>${started ? sel.place : 'No games played yet'}</p></div><div style="text-align:right;flex:none"><b>${sel.pts}</b><p style="font-size:16px">${S.over ? 'points' : 'max ' + sel.max}</p></div></div>
@@ -200,7 +203,7 @@ function Field({ config, entries, brackets, all }) {
   </dialog>`}`;
 }
 
-/* Everyone's picks in one table. The admin page can turn this off. */
+/* Everyone's picks in one table. */
 function AllPicks({ config, entries, brackets }) {
   const { teams, won } = config;
   const ps = entries.filter((e) => brackets[e.id]).map((e) => brackets[e.id]);
@@ -242,9 +245,8 @@ function App() {
   const box = (title, sub, body) => html`<${End} title=${title} sub=${sub} /><main class="note">${body}</main>`;
   if (error && phase === 'loading') return box('Playoff bracket', 'Can\u2019t load right now', 'Check your connection, then reload the page.');
   if (phase === 'loading') return data.slow ? box('Playoff bracket', 'Still connecting', 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.') : html`<${End} title="Playoff bracket" sub=${'\u00a0'} /><main />`;
-  const table = config && config.allPicks !== false;
-  if (phase === 'closed' && brackets && table && view.at === 'all') return html`<${AllPicks} config=${config} entries=${entries} brackets=${brackets} />`;
-  if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${table && (() => show({ at: 'all', step: 0 }))} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
+  if (phase === 'closed' && brackets && view.at === 'all') return html`<${AllPicks} config=${config} entries=${entries} brackets=${brackets} />`;
+  if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${() => show({ at: 'all', step: 0 })} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
   if (phase === 'open' && view.at === 'mine' && real) return html`<${Mine} teams=${config.teams} mine=${real} />`;
   if (phase === 'open' && view.at === 'pick' && (!real || another)) {
     const d = draft && draft.teams === E.teamsKey(config.teams) ? draft : fresh(config.teams);
