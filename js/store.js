@@ -9,16 +9,19 @@ export function createStore(season = SEASON) {
   const sRef = F.doc(db, 'seasons', season);
   const eRef = F.collection(sRef, 'entries'), bRef = F.collection(sRef, 'brackets');
   const user = async () => { await auth.authStateReady(); return auth.currentUser || (await F.signInAnonymously(auth)).user; };
+  // With no signal, Firestore first reports an empty cache. Don't mistake that for "nothing there".
+  const M = { includeMetadataChanges: true };
   return {
     kind: 'live', season,
-    watchConfig: (cb, err) => F.onSnapshot(sRef, (s) => {
+    watchConfig: (cb, err) => F.onSnapshot(sRef, M, (s) => {
+      if (s.metadata.fromCache && !s.exists()) return;
       const d = s.data();
       cb(d ? { ...d, closesAt: d.closesAt.toDate(), won: [d.won.r0, d.won.r1, d.won.r2, d.won.r3] } : null);
     }, err),
-    watchEntries: (cb, err) => F.onSnapshot(eRef, (s) => cb(s.docs
+    watchEntries: (cb, err) => F.onSnapshot(eRef, M, (s) => (s.metadata.fromCache && s.empty) || cb(s.docs
       .map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))
       .sort((a, b) => a.at.toMillis() - b.at.toMillis() || a.id.localeCompare(b.id))), err),
-    watchBrackets: (cb, err) => F.onSnapshot(bRef, (s) => cb(Object.fromEntries(s.docs.map((d) => { const x = d.data(); return [d.id, { name: x.name, tb: x.tb, rounds: [x.r0, x.r1, x.r2, x.r3] }]; }))), err),
+    watchBrackets: (cb, err) => F.onSnapshot(bRef, M, (s) => (s.metadata.fromCache && s.empty) || cb(Object.fromEntries(s.docs.map((d) => { const x = d.data(); return [d.id, { name: x.name, tb: x.tb, rounds: [x.r0, x.r1, x.r2, x.r3] }]; }))), err),
     async submit({ id, name, tb, rounds, tag }) {
       // Both writes land together or not at all.
       const b = F.writeBatch(db);

@@ -13,11 +13,12 @@ export function useData() {
   const [error, setError] = useState('');
   const [now, setNow] = useState(Date.now());
   const [tries, retry] = useState(0);
+  const [slow, setSlow] = useState(false);
   useEffect(() => {
     const bad = (e) => setError(e.code || String(e));
     const a = store.watchConfig((c) => { setConfig(c); setError(''); }, bad), b = store.watchEntries(setEntries, bad);
-    const t = setInterval(() => setNow(Date.now()), 15000);
-    return () => { a(); b(); clearInterval(t); };
+    const t = setInterval(() => setNow(Date.now()), 15000), z = setTimeout(() => setSlow(true), 6000);
+    return () => { a(); b(); clearInterval(t); clearTimeout(z); };
   }, []);
   const closes = config ? config.closesAt.getTime() : 0;
   const isOpen = Boolean(config && config.open && now < closes);
@@ -34,5 +35,5 @@ export function useData() {
     const stop = store.watchBrackets(setBrackets, () => { t = setTimeout(() => retry((n) => n + 1), 4000); });
     return () => { stop(); clearTimeout(t); };
   }, [phase, tries]);
-  return { config, entries, brackets, phase, error, now };
+  return { config, entries, brackets, phase, error, now, slow };
 }

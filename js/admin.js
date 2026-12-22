@@ -28,10 +28,10 @@ function Teams({ config, locked, save }) {
 }
 
 function Panel() {
-  const { config, entries, phase, now, error } = useData();
+  const { config, entries, phase, now, error, slow } = useData();
   const [msg, setMsg] = useState(''), [ask, setAsk] = useState(''), [time, setTime] = useState(''), [sb, setSb] = useState('');
   useEffect(() => { if (config) { setTime(local(config.closesAt)); setSb(config.sbTotal ?? ''); } }, [config && config.closesAt.getTime(), config && config.sbTotal]);
-  if (phase === 'loading') return html`<p class="card">${error ? 'Can\u2019t load: ' + error : 'Loading\u2026'}</p>`;
+  if (phase === 'loading') return html`<p class="card">${error ? 'Can\u2019t load: ' + error : slow ? 'Still connecting. Check your connection.' : 'Loading\u2026'}</p>`;
   const save = async (p) => { setMsg('Saving\u2026'); try { await store.saveConfig(p); setMsg('Saved.'); return true; } catch (e) { setMsg('Not saved: ' + (e.code || e.message)); return false; } };
   const open = phase === 'open', picked = time ? new Date(time) : null, late = !picked || isNaN(picked) || picked <= now;
   const over = config && config.teams && E.isComplete(config.won);

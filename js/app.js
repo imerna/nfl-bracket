@@ -240,7 +240,7 @@ function App() {
 
   const box = (title, sub, body) => html`<${End} title=${title} sub=${sub} /><main class="note">${body}</main>`;
   if (error && phase === 'loading') return box('Playoff bracket', 'Can\u2019t load right now', 'Check your connection, then reload the page.');
-  if (phase === 'loading') return html`<${End} title="Playoff bracket" sub=${'\u00a0'} /><main />`;
+  if (phase === 'loading') return data.slow ? box('Playoff bracket', 'Still connecting', 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.') : html`<${End} title="Playoff bracket" sub=${'\u00a0'} /><main />`;
   const table = config && config.allPicks !== false;
   if (phase === 'closed' && brackets && table && view.at === 'all') return html`<${AllPicks} config=${config} entries=${entries} brackets=${brackets} />`;
   if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${table && (() => show({ at: 'all', step: 0 }))} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
