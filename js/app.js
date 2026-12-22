@@ -125,7 +125,7 @@ function Entry({ data, step, setStep, draft, setDraft, done }) {
       <div class="bar"><button type="button" class="back" onClick=${back}>Back</button>${Btn(nameBad, 'Start picking', () => setStep(1))}</div>
     </main>`;
 
-  if (at === 5) return html`<${End} title=${rounds[3][0] + ' win it all'} sub=${'Check every pick, ' + who} />
+  if (at === 5) return html`<${End} title=${rounds[3][0] + ' win it all'} sub="Check your picks" />
     <main style="display:flex;flex-direction:column"><${Sheet} teams=${teams} rounds=${rounds} tb=${tb} edit=${busy ? null : (i) => setStep(i + 1)} />
       <div class="foot" style="border-top:5px solid #fff"><p role=${fail ? 'alert' : undefined} class=${fail ? 'warn' : ''} style="font-size:17px;line-height:1.3;text-align:center;margin-bottom:9px">${fail || 'Once you submit, you can\u2019t change it.'}</p>
       <div class="bar">${!busy && html`<button type="button" class="back" onClick=${back}>Back</button>`}${Btn(busy, 'Submit final bracket', submit)}</div></div></main>`;
@@ -144,7 +144,7 @@ function Entry({ data, step, setStep, draft, setDraft, done }) {
     </main>`;
 }
 
-const Mine = ({ teams, mine }) => html`<${End} title=${mine.rounds[3][0] + ' win it all'} sub=${'Your submitted bracket, ' + mine.name} />
+const Mine = ({ teams, mine }) => html`<${End} title=${mine.rounds[3][0] + ' win it all'} sub="Your submitted bracket" />
   <main style="display:flex;flex-direction:column"><${Sheet} teams=${teams} rounds=${mine.rounds} tb=${mine.tb} />
   <div class="foot" style="border-top:5px solid #fff"><p style="font-size:17px;line-height:1.3;text-align:center;margin-bottom:9px">Submitted. Saved on this device, and hidden from everyone else until kickoff.</p>
   <div class="bar"><button type="button" class="back" style="flex:1" onClick=${() => history.back()}>Back to the field</button></div></div></main>`;
