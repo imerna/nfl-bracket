@@ -1,0 +1,16 @@
+*{box-sizing:border-box}
+body{margin:0;background:#EEF1EE;color:#12261A;font:17px/1.4 system-ui,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;margin:4px 0}h2{font-size:20px;margin:0}h3{font-size:17px;margin:12px 0 0}p{margin:0}
+.card{background:#fff;border-radius:10px;padding:16px;margin:0;display:flex;flex-direction:column;gap:10px}
+button,input,select{font:inherit;color:inherit;min-height:48px;border:1px solid #6B7A70;border-radius:8px;background:#fff;padding:0 12px;width:100%}
+button{font-weight:600;cursor:pointer}button:disabled{background:#E4E8E5;color:#5B675F;border-color:#E4E8E5;cursor:default}
+.main,.on{background:#1F5F2D;border-color:#1F5F2D;color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.seed{display:flex;align-items:center;gap:8px;margin-top:8px}.seed select{padding:0 6px}
+ol{margin:0;padding-left:22px}ol b{margin-left:-22px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-top:1px solid #DCE2DD}.row span:last-child{display:flex;gap:6px}.row button{width:auto;min-height:44px}
+.del{border-color:#fff;color:#A62B12}
+.status{position:sticky;top:0;min-height:24px;background:#EEF1EE;font-weight:600;z-index:1;padding:4px 0}
+.foot{display:flex;gap:20px}a{color:#1F5F2D}
+.pass{color:#1F5F2D}.failed{color:#A62B12;font-weight:700}

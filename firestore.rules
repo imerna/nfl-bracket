@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // The admin code lives in secrets/admin. You create it by hand in the console. Nobody can read it.
+    match /secrets/{doc} { allow read, write: if false; }
+
+    function code() { return get(/databases/$(db)/documents/secrets/admin).data.code; }
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(db)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(db)/documents/admins/$(request.auth.uid)).data.code == code();
+    }
+
+    // A device becomes admin by writing the right code here. A wrong code is refused.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code == code();
+    }
+
+    match /seasons/{season} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      function cfg() { return get(/databases/$(db)/documents/seasons/$(season)).data; }
+      function isOpen() { return cfg().open == true && request.time < cfg().closesAt; }
+      function idOk(id, name) {
+        return name is string && name.lower() == id
+          && name.matches('^[\\p{L}\\p{N}][\\p{L}\\p{N} .\'-]{0,7}$');
+      }
+
+      // Who has entered. Public, so the lineup shows before kickoff.
+      match /entries/{id} {
+        allow read: if true;
+        allow create: if isOpen()
+          && request.resource.data.keys().hasOnly(['name', 'at', 'tag'])
+          && idOk(id, request.resource.data.name)
+          && request.resource.data.at == request.time
+          && request.resource.data.tag is string && request.resource.data.tag.size() <= 40
+          && existsAfter(/databases/$(db)/documents/seasons/$(season)/brackets/$(id));
+        allow delete: if isAdmin();
+      }
+
+      // The picks. Unreadable by anyone, admin included, until entries close.
+      // There is no update rule, so a submitted bracket can't change and a name can't be reused.
+      match /brackets/{id} {
+        allow read: if !isOpen();
+        allow create: if isOpen()
+          && request.resource.data.keys().hasOnly(['name', 'tb', 'r0', 'r1', 'r2', 'r3'])
+          && idOk(id, request.resource.data.name)
+          && picksOk(request.resource.data, cfg().teams)
+          && existsAfter(/databases/$(db)/documents/seasons/$(season)/entries/$(id));
+        allow delete: if isAdmin();
+      }
+      function picksOk(d, t) {
+        return d.tb is int && d.tb > 0 && d.tb < 1000
+          && d.r0 is list && d.r0.size() == 6 && d.r0.toSet().size() == 6
+          && d.r1 is list && d.r1.size() == 4 && d.r1.toSet().size() == 4
+          && d.r2 is list && d.r2.size() == 2 && d.r2.toSet().size() == 2
+          && d.r3 is list && d.r3.size() == 1
+          && t.AFC.concat(t.NFC).hasAll(d.r0)
+          && d.r0.concat([t.AFC[0], t.NFC[0]]).hasAll(d.r1)
+          && d.r1.hasAll(d.r2)
+          && d.r2.hasAll(d.r3);
+      }
+    }
+  }
+}
