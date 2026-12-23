@@ -266,7 +266,9 @@ const vv = window.visualViewport, tallest = {};
 const fitKeyboard = () => {
   const h = vv.height, w = Math.round(vv.width), el = document.documentElement;
   tallest[w] = Math.max(tallest[w] || 0, h);
-  const kb = Boolean(document.activeElement && document.activeElement.matches('input')) && h < tallest[w] - 120 && vv.scale < 1.05;
+  // Once open, stay put until the keyboard is really gone. Reshaping mid-tap would move the button out from under the finger.
+  const typing = el.classList.contains('kb') || Boolean(document.activeElement && document.activeElement.matches('input'));
+  const kb = typing && h < tallest[w] - 120 && vv.scale < 1.05;
   el.classList.toggle('kb', kb); el.classList.toggle('tight', kb && h < 430);
   if (kb) { el.style.setProperty('--h', h + 'px'); scrollTo(0, 0); }
 };
