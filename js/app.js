@@ -121,12 +121,12 @@ function Entry({ data, step, setStep, draft, setDraft, done }) {
   const Btn = (need, label, fn) => need ? html`<button type="button" class="wait" aria-disabled="true">${need}</button>` : html`<button type="button" class="go" onClick=${fn}>${label}</button>`;
 
   if (at === 0) return html`<${End} title=${who || 'Who\u2019s playing?'} sub=${taken ? 'Already on the field' : who ? 'This is how you\u2019ll look on the field' : 'Claim your lane'} />
-    <main style="background:repeating-linear-gradient(to top,var(--turf) 0 16.6667%,var(--lite) 16.6667% 33.3333%);display:flex;flex-direction:column;padding:26px 14px 12px">
+    <main class="name-main" style="background:repeating-linear-gradient(to top,var(--turf) 0 16.6667%,var(--lite) 16.6667% 33.3333%);display:flex;flex-direction:column;padding:26px 14px 12px">
       <label for="who" class="bevan" style="font-size:25px;line-height:1.15;margin-bottom:10px">Your name</label>
       <input id="who" class="box" type="text" value=${name} autocomplete="off" autocapitalize="words" spellcheck=${false} enterkeyhint="done" onKeyDown=${(e) => { if (e.key === 'Enter') { e.target.blur(); if (!nameBad) setStep(1); } }}
         onInput=${(e) => { const c = E.cleanName(e.target.value), v = [...c].slice(0, 8).join(''); setOver(c.trim().length > 8); e.target.value = v; set({ name: v }); }} />
       <p aria-live="polite" class=${taken ? 'warn' : ''} style="margin-top:10px;font-size:18px;line-height:1.35">${taken ? `${taken.name} already has a bracket. Add an initial, or ask for the old one to be deleted.` : over ? '8 letters max, so it fits in your lane.' : ''}</p>
-      <div style="margin:auto -14px 18px"><${Lineup} names=${[...entries.map((e) => e.name), ...(who && !taken ? [who] : [])]} me=${!taken && who} you=${!who || taken} /></div>
+      <div class="line-wrap" style="margin:auto -14px 18px"><${Lineup} names=${[...entries.map((e) => e.name), ...(who && !taken ? [who] : [])]} me=${!taken && who} you=${!who || taken} /></div>
       <div class="bar"><button type="button" class="back" onClick=${back}>Back</button>${Btn(nameBad, 'Start picking', () => setStep(1))}</div>
     </main>`;
 
@@ -261,6 +261,16 @@ function Root() {
   if (season) return html`<${App} key=${season} />`;
   return html`<${End} title="Playoff Bracket" sub=${slow ? 'Still connecting' : '\u00a0'} /><main class="note">${slow ? 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.' : ''}</main>`;
 }
+// Fit the page into the space above the phone's keyboard, so the main button stays in reach.
+const vv = window.visualViewport, tallest = {};
+const fitKeyboard = () => {
+  const h = vv.height, w = Math.round(vv.width), el = document.documentElement;
+  tallest[w] = Math.max(tallest[w] || 0, h);
+  const kb = Boolean(document.activeElement && document.activeElement.matches('input')) && h < tallest[w] - 120 && vv.scale < 1.05;
+  el.classList.toggle('kb', kb); el.classList.toggle('tight', kb && h < 430);
+  if (kb) { el.style.setProperty('--h', h + 'px'); scrollTo(0, 0); }
+};
+if (vv) { fitKeyboard(); vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); addEventListener('focusin', fitKeyboard); addEventListener('focusout', () => setTimeout(fitKeyboard, 50)); }
 const root = document.getElementById('app');
 render(html`<div class="app">${mode === 'demo' ? html`<a class="demo" href="admin.html?demo">Demo admin</a>` : mode === 'practice' && html`<div class="demo">Practice</div>`}${mode !== 'none' ? html`<${Root} />`
   : html`<${End} title="Playoff Bracket" sub="Not connected yet" /><main class="note"><p>Paste your Firebase values into js/config.js to turn this on.</p><p style="margin-top:14px"><a style="color:#fff" href="?demo=open">Try the demo</a></p></main>`}</div>`, root);
