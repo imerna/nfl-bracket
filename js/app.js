@@ -16,8 +16,9 @@ const list = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') +
 // The way in for whoever runs the pool: tap the red title five times quickly.
 let taps = [];
 const knock = (e) => { taps = [...taps.filter((t) => e.timeStamp - t < 2500), e.timeStamp]; if (taps.length >= 5) { taps = []; location.href = 'admin.html' + q; } };
-const End = ({ title, sub, right }) => html`<header class=${'end' + (right ? ' split' : '')} onClick=${knock}>
-  <div><h1 style=${fit(title, right ? 56 : 90, right ? 8.2 : 13)}>${title}</h1><p>${sub}</p></div>
+// like: size the title as if it were this text, so two screens' headers match.
+const End = ({ title, sub, right, like }) => html`<header class=${'end' + (right ? ' split' : '')} onClick=${knock}>
+  <div><h1 style=${fit(like || title, right ? 56 : 90, right ? 8.2 : 13)}>${title}</h1><p>${sub}</p></div>
   ${right && html`<div class="down" aria-live="polite"><b>${right[0]}</b><span>${right[1]}</span></div>`}
 </header>`;
 
@@ -164,6 +165,7 @@ function upNext(teams, won, over) {
   }
   return '';
 }
+const fieldTitle = (S) => !S.over || !S.players.length ? 'Playoff Bracket' : S.waiting ? 'It\u2019s a tie' : S.winners.length > 1 ? S.winners.join(' & ') + ' win' : S.winners[0] + ' wins';
 function Field({ config, entries, brackets, all }) {
   const { teams, won, sbTotal } = config;
   const S = useMemo(() => E.standings(teams, won, entries.filter((e) => brackets[e.id]).map((e) => brackets[e.id]), sbTotal ?? null), [config, entries, brackets]);
@@ -172,7 +174,7 @@ function Field({ config, entries, brackets, all }) {
   const ps = S.players, sel = ps.find((p) => p.name === open);
   useEffect(() => { if (sel && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [sel]);
   const started = won[0].length > 0, sb = E.games(teams, won, 3)[0];
-  const title = !S.over || !ps.length ? 'Playoff Bracket' : S.waiting ? 'It\u2019s a tie' : S.winners.length > 1 ? S.winners.join(' & ') + ' win' : S.winners[0] + ' wins';
+  const title = fieldTitle(S);
   const sub = S.over ? (S.waiting ? 'Waiting on the Super Bowl point total' : `The ${won[3][0]} beat the ${sb.teams.find((t) => t.name !== won[3][0]).name} in the Super Bowl`) : upNext(teams, won, S.over);
   return html`<${End} title=${title} sub=${sub} />
   <main>
@@ -208,10 +210,11 @@ function Field({ config, entries, brackets, all }) {
 function AllPicks({ config, entries, brackets }) {
   const { teams, won } = config;
   const ps = entries.filter((e) => brackets[e.id]).map((e) => brackets[e.id]);
+  const title = useMemo(() => fieldTitle(E.standings(teams, won, ps, config.sbTotal ?? null)), [config, entries, brackets]);
   const alive = useMemo(() => E.aliveTeams(teams, won), [config]);
   const rows = ps.map((p) => E.ROUNDS.map((_, r) => E.inOrder(teams, p.rounds, r)));
   const state = (t, r) => won[r].includes(t) ? 'hit' : won[r].length === E.NEED[r] || !alive.has(t) ? 'miss' : 'todo';
-  return html`<${End} title="All picks" sub="Everyone, round by round" />
+  return html`<${End} title="All picks" like=${title} sub="Everyone, round by round" />
   <main style="display:flex;flex-direction:column">
     <div class="allp"><table style=${`min-width:${ps.length * 42}px`}>
       <thead><tr>${ps.map((p) => html`<th scope="col" key=${p.name}><span style=${laneFont(p.name, Math.max(6, ps.length))}>${p.name}</span><b>${E.total(p.rounds, won)}</b></th>`)}</tr></thead>

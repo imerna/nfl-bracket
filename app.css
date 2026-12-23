@@ -47,7 +47,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .allp{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;color:var(--ink)}
 .allp table{width:100%;height:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:center}
 .allp thead th{position:sticky;top:0;z-index:1;background:var(--deep);color:#fff;padding:6px 1px 5px;line-height:1.1;overflow:hidden}
-.allp thead span{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allp thead span{display:block;line-height:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .allp thead b{display:block;font-family:Bevan,Rockwell,serif;font-weight:400;font-size:19px}
 .allp tbody th{height:27px;text-align:left;padding:5px 8px 2px;font-family:Bevan,Rockwell,serif;font-weight:400;font-size:15px;line-height:1}
 .allp td{height:27px;padding:0;font-size:17px;font-weight:600;border-top:1px solid #DCE2DD;border-right:1px solid #DCE2DD}
