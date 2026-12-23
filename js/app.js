@@ -273,7 +273,9 @@ const fitKeyboard = () => {
   const typing = el.classList.contains('kb') || Boolean(document.activeElement && document.activeElement.matches('input'));
   const kb = typing && h < tallest[w] - 120 && vv.scale < 1.05;
   el.classList.toggle('kb', kb); el.classList.toggle('tight', kb && h < 430);
-  if (kb) { el.style.setProperty('--h', h + 'px'); scrollTo(0, 0); }
+  // Use the measured height everywhere: some browsers get 100dvh wrong when the address bar is at the bottom.
+  if (vv.scale < 1.05) el.style.setProperty('--h', Math.min(h, innerHeight) + 'px');
+  if (kb) scrollTo(0, 0);
 };
 if (vv) { fitKeyboard(); vv.addEventListener('resize', fitKeyboard); vv.addEventListener('scroll', fitKeyboard); addEventListener('focusin', fitKeyboard); addEventListener('focusout', () => setTimeout(fitKeyboard, 50)); }
 const root = document.getElementById('app');
