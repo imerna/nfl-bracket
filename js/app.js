@@ -34,7 +34,8 @@ function Countdown({ to, now, bottom }) {
   const ms = to - now, h = ms / 36e5;
   const days = Math.round((new Date(to).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
   const [n, unit] = ms <= 0 ? ['0', 'days'] : days >= 1 ? [days, 'day'] : h >= 1 ? [Math.floor(h), 'hour'] : [Math.max(1, Math.floor(ms / 6e4)), 'minute'];
-  return html`<div class="painted" style=${`bottom:${bottom}px`}><b>${n}</b><span>${unit === 'days' || n === 1 ? unit : unit + 's'} to kickoff</span></div>`;
+  const label = `${unit === 'days' || n === 1 ? unit : unit + 's'} to kickoff`;
+  return html`<div class="painted" style=${`bottom:${bottom}px`}><b data-t=${n}>${n}</b><span>${label}</span></div>`;
 }
 
 /* ---------- Before kickoff ---------- */
