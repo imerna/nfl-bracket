@@ -45,7 +45,7 @@ function Home({ data, mine, draft, go, again }) {
   const to = at > now ? at : 0; // 0 until next season's kickoff is known
   const names = entries.map((e) => e.name);
   const foot = mine ? 192 : 148;
-  return html`<${End} title=${mine ? 'You\u2019re in, ' + mine.name : 'Playoff bracket'} sub=${!to ? 'See you in January' : early ? 'Wild Card weekend starts ' + day(new Date(to)) : 'Entries close ' + day(new Date(to))} />
+  return html`<${End} title=${mine ? 'You\u2019re in, ' + mine.name : 'Playoff Bracket'} sub=${!to ? 'See you in January' : early ? 'Wild Card weekend starts ' + day(new Date(to)) : 'Entries close ' + day(new Date(to))} />
   <main>
     <div class="stripes" style=${`bottom:${foot}px`}>${[1, 2, 3, 4, 5].map((v) => html`<div class="yard" style=${`bottom:${v / 6 * 100}%`} />`)}</div>
     ${to > 0 && html`<${Countdown} to=${to} now=${now} bottom=${foot + 28} />`}
@@ -171,7 +171,7 @@ function Field({ config, entries, brackets, all }) {
   const ps = S.players, sel = ps.find((p) => p.name === open);
   useEffect(() => { if (sel && dlg.current && !dlg.current.open) dlg.current.showModal(); }, [sel]);
   const started = won[0].length > 0, sb = E.games(teams, won, 3)[0];
-  const title = !S.over || !ps.length ? 'Playoff bracket' : S.waiting ? 'It\u2019s a tie' : S.winners.length > 1 ? S.winners.join(' & ') + ' win' : S.winners[0] + ' wins';
+  const title = !S.over || !ps.length ? 'Playoff Bracket' : S.waiting ? 'It\u2019s a tie' : S.winners.length > 1 ? S.winners.join(' & ') + ' win' : S.winners[0] + ' wins';
   const sub = S.over ? (S.waiting ? 'Waiting on the Super Bowl point total' : `The ${won[3][0]} beat the ${sb.teams.find((t) => t.name !== won[3][0]).name} in the Super Bowl`) : upNext(teams, won, S.over);
   return html`<${End} title=${title} sub=${sub} />
   <main>
@@ -243,10 +243,10 @@ function App() {
   useEffect(() => { if (mine && entries && !real && navigator.onLine) { const t = setTimeout(() => { mem.set(MINE(), null); setMine(null); }, 3000); return () => clearTimeout(t); } }, [mine, entries, real]);
 
   const box = (title, sub, body) => html`<${End} title=${title} sub=${sub} /><main class="note">${body}</main>`;
-  if (error && phase === 'loading') return box('Playoff bracket', 'Can\u2019t load right now', 'Check your connection, then reload the page.');
-  if (phase === 'loading') return data.slow ? box('Playoff bracket', 'Still connecting', 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.') : html`<${End} title="Playoff bracket" sub=${'\u00a0'} /><main />`;
+  if (error && phase === 'loading') return box('Playoff Bracket', 'Can\u2019t load right now', 'Check your connection, then reload the page.');
+  if (phase === 'loading') return data.slow ? box('Playoff Bracket', 'Still connecting', 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.') : html`<${End} title="Playoff Bracket" sub=${'\u00a0'} /><main />`;
   if (phase === 'closed' && brackets && view.at === 'all') return html`<${AllPicks} config=${config} entries=${entries} brackets=${brackets} />`;
-  if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${() => show({ at: 'all', step: 0 })} />` : box('Playoff bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
+  if (phase === 'closed') return brackets ? html`<${Field} config=${config} entries=${entries} brackets=${brackets} all=${() => show({ at: 'all', step: 0 })} />` : box('Playoff Bracket', 'Entries are closed', 'Loading everyone\u2019s picks\u2026');
   if (phase === 'open' && view.at === 'mine' && real) return html`<${Mine} teams=${config.teams} mine=${real} />`;
   if (phase === 'open' && view.at === 'pick' && (!real || another)) {
     const d = draft && draft.teams === E.teamsKey(config.teams) ? draft : fresh(config.teams);
@@ -258,8 +258,8 @@ function App() {
 function Root() {
   const { season, slow } = useSeason();
   if (season) return html`<${App} key=${season} />`;
-  return html`<${End} title="Playoff bracket" sub=${slow ? 'Still connecting' : '\u00a0'} /><main class="note">${slow ? 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.' : ''}</main>`;
+  return html`<${End} title="Playoff Bracket" sub=${slow ? 'Still connecting' : '\u00a0'} /><main class="note">${slow ? 'This is taking longer than usual. Check your connection. The page will load by itself once it gets through.' : ''}</main>`;
 }
 const root = document.getElementById('app');
 render(html`<div class="app">${mode === 'demo' ? html`<a class="demo" href="admin.html?demo">Demo admin</a>` : mode === 'practice' && html`<div class="demo">Practice</div>`}${mode !== 'none' ? html`<${Root} />`
-  : html`<${End} title="Playoff bracket" sub="Not connected yet" /><main class="note"><p>Paste your Firebase values into js/config.js to turn this on.</p><p style="margin-top:14px"><a style="color:#fff" href="?demo=open">Try the demo</a></p></main>`}</div>`, root);
+  : html`<${End} title="Playoff Bracket" sub="Not connected yet" /><main class="note"><p>Paste your Firebase values into js/config.js to turn this on.</p><p style="margin-top:14px"><a style="color:#fff" href="?demo=open">Try the demo</a></p></main>`}</div>`, root);
